@@ -1,0 +1,35 @@
+# Sparse scene-level checkpoint architecture from PCC4DEC.
+network:
+  occ_token_size: 256
+  output_size: 255
+  occ_embedding_dim: 128
+  octant_embedding_dim: 8
+  level_embedding_dim: 8
+  pos_embedding_dim: 32
+  pos_max_len: 262144
+  pos_base: 10000.0
+  max_octree_level: 14
+  trace_parent_num: 3
+  predict_context_len: 1024
+  refer_context_len: 2048
+  anchor_num: 512
+  attention_heads: 4
+  dim_feedforward: 1024
+  num_experts: 4
+  expert_capacity: 2048
+  num_layers: 2
+  num_sparse_layers: 2
+  router_bias: false
+  router_jitter_noise: 0.01
+  router_dtype: float32
+  router_ignore_padding_tokens: true
+  router_loss_coef: 0.01
+  depth_expert_allocation:
+    - [14]
+    - [12, 13]
+    - [8, 9, 10, 11]
+    - [0, 1, 2, 3, 4, 5, 6, 7]
+  dense_act_fn: relu
+  dropout_rate: 0.1
+  eps: 0.00001
+  return_router_logits: true

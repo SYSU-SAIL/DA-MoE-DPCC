@@ -1,0 +1,7 @@
+numpy==2.2.6
+PyYAML==6.0.3
+rich==15.0.0
+pybind11==3.1.0
+ninja==1.13.2
+torch==2.14.1
+transformers==5.19.0

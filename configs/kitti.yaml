@@ -1,0 +1,35 @@
+network_cfg: network_sparse.yaml
+batch_size: 12
+sequences: ["11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21"]
+
+rates:
+  R1:
+    quan_step: 512
+    bit_wide: 9
+    max_bound: 512
+    network_cfg_update: {anchor_num: 128, predict_context_len: 512, refer_context_len: 1024}
+  R2:
+    quan_step: 256
+    bit_wide: 10
+    max_bound: 1024
+    network_cfg_update: {anchor_num: 256, predict_context_len: 1024, refer_context_len: 2048}
+  R3:
+    quan_step: 64
+    bit_wide: 12
+    max_bound: 4096
+    network_cfg_update: {predict_context_len: 2048, refer_context_len: 4096}
+  R4:
+    quan_step: 32
+    bit_wide: 13
+    max_bound: 8192
+    network_cfg_update: {predict_context_len: 2048, refer_context_len: 4096}
+  R5:
+    quan_step: 8
+    bit_wide: 15
+    max_bound: 32768
+    network_cfg_update: {predict_context_len: 2048, refer_context_len: 4096}
+  R6:
+    quan_step: 4
+    bit_wide: 16
+    max_bound: 65536
+    network_cfg_update: {predict_context_len: 2048, refer_context_len: 4096}
