@@ -1,12 +1,16 @@
-# DA-MoE-DPCC
+# Hybrid Parallel Octree Modeling for Efficient Dynamic Point Cloud Compression
 
 [中文说明](README.cn.md)
 
-Code for **Efficient Dynamic Point Cloud Compression via Octree-Parallel and Depth-Adaptive Modeling**. The codec builds and reconstructs octrees in C++, predicts occupancy with a depth-adaptive mixture-of-experts model in PyTorch, and arithmetic-codes the predicted occupancy symbols. The release includes KITTI Odometry preprocessing, compression, reconstruction, and rate–distortion evaluation.
+DA-MoE-DPCC includes the C++ octree codec, the PyTorch occupancy model, and KITTI Odometry preprocessing and rate–distortion evaluation.
+
+![DA-MoE-DPCC compression framework](assets/framework.png)
+
+Multi-tree hybrid parallelism reuses encoded frames as temporal context and groups nodes from different frames and depths into depth–frame diagonal windows for parallel encoding and decoding. A depth-aware MoE-Transformer adapts occupancy prediction to different feature distributions across octree depths within a single model.
 
 ## 1. Install and build
 
-Run the commands below from the repository root. Use Python 3.10, CMake 3.18 or later, Eigen 3.4, and a C++ compiler with C++17 support. NVIDIA CUDA is recommended for KITTI evaluation. The codec uses the CPU when CUDA is unavailable. The reference evaluation uses Python 3.10.22, PyTorch 2.14.1 with CUDA 13.2, and an NVIDIA RTX 4090.
+Run the commands below from the repository root. Use Python 3.10, CMake 3.18 or later, Eigen 3.4, and a C++ compiler with C++17 support. NVIDIA CUDA is recommended for KITTI evaluation. The codec uses the CPU when CUDA is unavailable. The original experiments used NVIDIA GeForce RTX 3090 GPUs.
 
 On Ubuntu 22.04:
 
@@ -58,7 +62,9 @@ For a bitstream comparison against a previous run, reuse its exact PLY inputs an
 
 ## 3. Run deterministic evaluation
 
-Use the original sparse PCC4DEC checkpoint, for example `checkpoint/10-30-10/dec.pth.tar` from an existing setup. Checkpoint weights go under the `model` key. Checkpoints with DDP's `module.` prefix load directly. The repository provides the [matching network settings](configs/network_sparse.yaml) and [rate-point settings](configs/kitti.yaml). Supply the checkpoint separately.
+Use the original sparse PCC4DEC checkpoint, for example `checkpoint/10-30-10/dec.pth.tar` from an existing setup. Checkpoint weights go under the `model` key. Checkpoints with DDP's `module.` prefix load directly. The repository provides the [matching network settings](configs/network_sparse.yaml) and [rate-point settings](configs/kitti.yaml).
+
+Save the pretrained sparse checkpoint as `checkpoints/dec.pth.tar` to use the evaluation commands below. [Download model weights from Google Drive](https://drive.google.com/drive/folders/11mJFbvqSJkai0qLP4F64T4KYkszLyqlK?usp=drive_link)
 
 Set the cuBLAS workspace configuration **before starting Python**. Keep this setting for encoding and decoding, including when using the Python APIs directly. The evaluation CLI fixes the Python, NumPy, and PyTorch random seeds, disables cuDNN benchmarking, and uses deterministic PyTorch operations. Inference runs in FP32 with dropout and router jitter disabled through `eval()`. Keep the input frame order, checkpoint, network settings, batch size, hardware, and PyTorch/CUDA versions fixed for exact comparisons. [PyTorch reproducibility documentation](https://docs.pytorch.org/docs/stable/notes/randomness.html)
 
@@ -113,4 +119,4 @@ The CSVs include symmetric D1/D2 PSNR with peak 30000 and symmetric squared Cham
 
 ## Licenses
 
-New DA-MoE files use the [MIT license](LICENSE). The migrated [PCC4DEC](LICENSES/PCC4DEC-BSD-3-Clause.txt) and [DEC-PCCX](LICENSES/DEC-PCCX-BSD-2-Clause.txt) sources retain their BSD notices. Switch Transformers portions retain the [Apache 2.0 license](LICENSES/SwitchTransformers-Apache-2.0.txt). The arithmetic coder includes code derived from [torchac](https://github.com/fab-jul/torchac) and carries its [GPL-3.0 license](LICENSES/torchac-GPL-3.0.txt). The native tree also retains the AVS, LZ4, and nanoflann notices in their source files.
+DA-MoE-DPCC is released under the [GNU General Public License, version 3 (GPL-3.0)](LICENSE). Switch Transformers portions retain the [Apache 2.0 license](LICENSES/SwitchTransformers-Apache-2.0.txt). The arithmetic coder includes code derived from [torchac](https://github.com/fab-jul/torchac) and carries its [GPL-3.0 license](LICENSES/torchac-GPL-3.0.txt). The native tree also retains the AVS, LZ4, and nanoflann notices in their source files.
